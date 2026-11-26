@@ -10,6 +10,8 @@ from Author import Author
 from Corpus import Corpus
 from DocumentFactory import DocumentFactory
 from Document import DocumentType
+from nettoyage import supprimer_balises, nettoyer_texte
+
 
 theme = "climate"
 
@@ -158,4 +160,21 @@ c1 = Corpus.get_instance("corpus_" + theme)
 c2 = Corpus.get_instance("otro_nombre")
 assert c1 is c2          # es el mismo objeto
 print("Singleton OK")
+
+
+#test td6 ex1.1 
+resultats = corpus.search("climate")
+print(len(resultats), "passages trouvés")
+for passage in resultats[:3]:
+    print("...", passage, "...")
+
+#test td6 ex1.2
+print(corpus.concorde("climate",5))
+print(corpus.concorde("climate"))
+
+#test td6 ex2.1
+print(supprimer_balises('Voir <a href="https://x.org" rel="nofollow">ce lien</a> ici'))
+
+#test td6 ex2.2
+print(nettoyer_texte("<p>Le climat, c'est <b>urgent</b> !</p>"))
 

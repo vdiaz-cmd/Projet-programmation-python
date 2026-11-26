@@ -58,6 +58,7 @@ class HackerNewsDocument(Document):
 
     def get_type(self):
         return self.type
+    
 
 
 class ArxivDocument(Document):

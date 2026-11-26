@@ -1,10 +1,13 @@
 import os
 from pathlib import Path
 import pandas as pd
-
+import re
 from Document import Document
 from Author import Author
 
+
+def supprimer_balises(texte):
+    return re.sub(r"<[^>]+>"," ", texte)
 
 class Corpus:
 
@@ -23,6 +26,7 @@ class Corpus:
         self.id2doc = {}   # clé : doc_id, valeur : objet Document
         self.ndoc = 0
         self.naut = 0
+        self._chaine = None
  
     def add(self, doc):
         doc_id = self.ndoc
@@ -33,6 +37,7 @@ class Corpus:
             self.authors[doc.auteur] = Author(doc.auteur)
             self.naut += 1
         self.authors[doc.auteur].add(doc_id, doc)
+        self._chaine = None #le corpus a changé donc il faut reconstruire la chaÎne
 
     def afficher_par_date(self, n=5):
         docs = sorted(self.id2doc.values(), key=lambda d: d.date)
@@ -59,6 +64,48 @@ class Corpus:
             df = pd.read_csv(path, sep="\t", keep_default_na=False)
             for ligne in df.to_dict("records"):
                 ligne.pop("id")
-                ligne.pop("type")
+                ligne.pop("type")# À VOIR 
                 corpus.add(Document(**ligne))
         return corpus
+
+    def search(self, mot, contexte=30):
+        if self._chaine is None:
+            self._chaine = " ".join(doc.texte for doc in self.id2doc.values()) #avec ça on va construire cette chaˆıne
+           #une seule fois au moment du premier appel.
+        chaine = self._chaine
+        resultats = []
+        for m in re.finditer(re.escape(mot), chaine, re.IGNORECASE): #re.escape protège les caractères spéciaux : si on cherche C++ ou a.b,
+            #ils sont pris littéralement
+            debut = max(0, m.start() - contexte) #les caracteres avant le mot, max fait que il n'y a pas de nombre négatives
+            resultats.append(chaine[debut:m.end() + contexte]) #les caracteres après le mot
+        return resultats
+
+    def concorde(self, motif, contexte=30):     
+        if self._chaine is None:
+            self._chaine = " ".join(doc.texte for doc in self.id2doc.values()) #avec ça on va construire cette chaˆıne
+           #une seule fois au moment du premier appel.
+        chaine = self._chaine
+        lignes = []
+        for m in re.finditer(re.escape(motif), chaine, re.IGNORECASE):
+            lignes.append({
+                "contexte gauche": chaine[max(0, m.start() - contexte): m.start()],
+                "motif trouvé": m.group(),
+                "contexte droit": chaine[m.end(): m.end() + contexte],
+            })
+        return pd.DataFrame(lignes, columns=["contexte gauche", "motif trouvé", "contexte droit"])
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        
