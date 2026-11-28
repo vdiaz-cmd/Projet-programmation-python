@@ -180,3 +180,6 @@ print(nettoyer_texte("<p>Le climat, c'est <b>urgent</b> !</p>"))
 
 #test td6 2.3
 print(corpus.dictionary_words())
+
+#test td6 2.4
+print(corpus.dictionary_words_freq())

@@ -113,7 +113,13 @@ class Corpus:
         return vocabulaire
 
 
-  
+    def dictionary_words_freq(self):
+        words = re.split(r"[\n | \s | \t]",nettoyer_texte(self._getchaine()))
+        words.remove("")
+        freq = pd.Series(words).value_counts().reset_index()
+
+        freq.columns = ["word","freq"]
+        return freq
 
 
 
