@@ -71,8 +71,8 @@ class Corpus:
     def _getChaine(self):
         #une seule fois au moment du premier appel.
         if self._chaine is None:
-                    self._chaine = " ".join(doc.texte for doc in self.id2doc.values()) #avec ça on va construire cette chaˆıne
-                   #une seule fois au moment du premier appel.
+            self._chaine = " ".join(doc.texte for doc in self.id2doc.values()) #avec ça on va construire cette chaˆıne
+        return self._chaine
     def search(self, mot, contexte=30):
         chaine = self._getChaine()
         resultats = []
