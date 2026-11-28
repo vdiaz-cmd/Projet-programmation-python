@@ -182,4 +182,7 @@ print(nettoyer_texte("<p>Le climat, c'est <b>urgent</b> !</p>"))
 print(corpus.dictionary_words())
 
 #test td6 2.4
-print(corpus.dictionary_words_freq())
+print(corpus.dictionary_words_term_freq())
+
+#test td6 2.5
+print(corpus.dictionary_words_doc_freq())

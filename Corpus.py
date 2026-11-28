@@ -112,15 +112,25 @@ class Corpus:
 
         return vocabulaire
 
-
-    def dictionary_words_freq(self):
+    def dictionary_words_term_freq(self):
         words = re.split(r"[\n | \s | \t]",nettoyer_texte(self._getchaine()))
-        words.remove("")
+        words = [word for word in words if word.strip()]
         freq = pd.Series(words).value_counts().reset_index()
 
         freq.columns = ["word","freq"]
         return freq
 
+    def dictionary_words_doc_freq(self):
+        wordlist = []
+        for id, doc in self.id2doc.items():
+            words = re.split(r"[\n | \s | \t]",nettoyer_texte(doc.texte))
+            words = [word for word in words if word.strip()]
+
+            for word in words: 
+                wordlist.append((id,word))
+        df = pd.DataFrame(wordlist,columns=['id','word'])
+        freq_doc = df.groupby("word")["id"].nunique().reset_index(name = "freq")
+        return freq_doc
 
 
 
