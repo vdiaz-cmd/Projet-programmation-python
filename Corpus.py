@@ -68,11 +68,13 @@ class Corpus:
                 corpus.add(Document(**ligne))
         return corpus
 
-    def search(self, mot, contexte=30):
+    def _getChaine(self):
+        #une seule fois au moment du premier appel.
         if self._chaine is None:
-            self._chaine = " ".join(doc.texte for doc in self.id2doc.values()) #avec ça on va construire cette chaˆıne
-           #une seule fois au moment du premier appel.
-        chaine = self._chaine
+                    self._chaine = " ".join(doc.texte for doc in self.id2doc.values()) #avec ça on va construire cette chaˆıne
+                   #une seule fois au moment du premier appel.
+    def search(self, mot, contexte=30):
+        chaine = self._getChaine()
         resultats = []
         for m in re.finditer(re.escape(mot), chaine, re.IGNORECASE): #re.escape protège les caractères spéciaux : si on cherche C++ ou a.b,
             #ils sont pris littéralement
@@ -81,10 +83,7 @@ class Corpus:
         return resultats
 
     def concorde(self, motif, contexte=30):     
-        if self._chaine is None:
-            self._chaine = " ".join(doc.texte for doc in self.id2doc.values()) #avec ça on va construire cette chaˆıne
-           #une seule fois au moment du premier appel.
-        chaine = self._chaine
+        chaine = self._getChaine()
         lignes = []
         for m in re.finditer(re.escape(motif), chaine, re.IGNORECASE):
             lignes.append({
@@ -108,4 +107,5 @@ class Corpus:
 
 
 
-        
+
+
