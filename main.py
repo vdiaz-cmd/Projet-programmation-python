@@ -178,3 +178,5 @@ print(supprimer_balises('Voir <a href="https://x.org" rel="nofollow">ce lien</a>
 #test td6 ex2.2
 print(nettoyer_texte("<p>Le climat, c'est <b>urgent</b> !</p>"))
 
+#test td6 2.3
+print(corpus.dictionary_words())

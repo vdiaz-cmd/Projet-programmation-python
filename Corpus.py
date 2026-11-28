@@ -4,6 +4,7 @@ import pandas as pd
 import re
 from Document import Document
 from Author import Author
+from nettoyage import nettoyer_texte
 
 
 def supprimer_balises(texte):
@@ -68,13 +69,13 @@ class Corpus:
                 corpus.add(Document(**ligne))
         return corpus
 
-    def _getChaine(self):
+    def _getchaine(self):
         #une seule fois au moment du premier appel.
         if self._chaine is None:
             self._chaine = " ".join(doc.texte for doc in self.id2doc.values()) #avec ça on va construire cette chaˆıne
         return self._chaine
     def search(self, mot, contexte=30):
-        chaine = self._getChaine()
+        chaine = self._getchaine()
         resultats = []
         for m in re.finditer(re.escape(mot), chaine, re.IGNORECASE): #re.escape protège les caractères spéciaux : si on cherche C++ ou a.b,
             #ils sont pris littéralement
@@ -83,7 +84,7 @@ class Corpus:
         return resultats
 
     def concorde(self, motif, contexte=30):     
-        chaine = self._getChaine()
+        chaine = self._getchaine()
         lignes = []
         for m in re.finditer(re.escape(motif), chaine, re.IGNORECASE):
             lignes.append({
@@ -95,9 +96,24 @@ class Corpus:
 
 
 
+    def dictionary_words(self):
+        chaine = self._getchaine()
+        chaine_propre = nettoyer_texte(chaine)
+        words = set()
+
+        words.update(re.split(r"[\n | \s | \t]",chaine_propre))
+        words.discard("")
+
+        vocabulaire = {}
+        i = 0
+        for word in words:
+            vocabulaire[i] = word
+            i = i + 1
+
+        return vocabulaire
 
 
-
+  
 
 
 
