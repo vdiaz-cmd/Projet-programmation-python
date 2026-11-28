@@ -2,6 +2,7 @@ import re
 
 def supprimer_balises(texte):
     return re.sub(r"<[^>]+>"," ", texte)
+
 def nettoyer_texte(texte):
     texte= supprimer_balises(texte).lower()
     texte = texte.replace("\n", " ")

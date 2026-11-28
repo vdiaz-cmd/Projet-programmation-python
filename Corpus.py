@@ -7,8 +7,6 @@ from Author import Author
 from nettoyage import nettoyer_texte
 
 
-def supprimer_balises(texte):
-    return re.sub(r"<[^>]+>"," ", texte)
 
 class Corpus:
 
@@ -28,6 +26,8 @@ class Corpus:
         self.ndoc = 0
         self.naut = 0
         self._chaine = None
+        self.vocab = None
+        self.freq = None
  
     def add(self, doc):
         doc_id = self.ndoc
@@ -39,6 +39,8 @@ class Corpus:
             self.naut += 1
         self.authors[doc.auteur].add(doc_id, doc)
         self._chaine = None #le corpus a changé donc il faut reconstruire la chaÎne
+        self.vocab = None    # vocabulaire {mot: indice}
+        self.freq = None 
 
     def afficher_par_date(self, n=5):
         docs = sorted(self.id2doc.values(), key=lambda d: d.date)
@@ -86,7 +88,7 @@ class Corpus:
     def concorde(self, motif, contexte=30):     
         chaine = self._getchaine()
         lignes = []
-        for m in re.finditer(re.escape(motif), chaine, re.IGNORECASE):
+        for m in re.finditer(motif, chaine, re.IGNORECASE):
             lignes.append({
                 "contexte gauche": chaine[max(0, m.start() - contexte): m.start()],
                 "motif trouvé": m.group(),
@@ -94,45 +96,36 @@ class Corpus:
             })
         return pd.DataFrame(lignes, columns=["contexte gauche", "motif trouvé", "contexte droit"])
 
+    def construire_freq(self):
+        tf = {}   # term frequency
+        df = {}   # document frequency
+
+        for doc in self.id2doc.values():
+            mots = [m for m in re.split(r"\s+", nettoyer_texte(doc.texte)) if m]
+
+            for mot in mots:
+                tf[mot] = tf.get(mot, 0) + 1 #ajoute à chaque fois
+
+            for mot in set(mots):        
+                df[mot] = df.get(mot, 0) + 1 
+                
+        # 2.3 : vocabulaire stocké dans un dictionnaire {mot: indice}
+        self.vocab = {mot: i for i, mot in enumerate(sorted(tf))}
+        # 2.4 + 2.5 : tableau freq avec tf et df
+        self.freq = pd.DataFrame({
+            "word": list(tf.keys()),
+            "tf": list(tf.values()),
+            "df": [df[m] for m in tf],
+        })
+        return self.freq
 
 
-    def dictionary_words(self):
-        chaine = self._getchaine()
-        chaine_propre = nettoyer_texte(chaine)
-        words = set()
-
-        words.update(re.split(r"[\n | \s | \t]",chaine_propre))
-        words.discard("")
-
-        vocabulaire = {}
-        i = 0
-        for word in words:
-            vocabulaire[i] = word
-            i = i + 1
-
-        return vocabulaire
-
-    def dictionary_words_term_freq(self):
-        words = re.split(r"[\n | \s | \t]",nettoyer_texte(self._getchaine()))
-        words = [word for word in words if word.strip()]
-        freq = pd.Series(words).value_counts().reset_index()
-
-        freq.columns = ["word","freq"]
-        return freq
-
-    def dictionary_words_doc_freq(self):
-        wordlist = []
-        for id, doc in self.id2doc.items():
-            words = re.split(r"[\n | \s | \t]",nettoyer_texte(doc.texte))
-            words = [word for word in words if word.strip()]
-
-            for word in words: 
-                wordlist.append((id,word))
-        df = pd.DataFrame(wordlist,columns=['id','word'])
-        freq_doc = df.groupby("word")["id"].nunique().reset_index(name = "freq")
-        return freq_doc
-
-
+    def stats(self, n=10):
+        if self.freq is None:
+            self.construire_freq()
+        print("Nombre de mots différents :", len(self.freq))
+        print(f"Les {n} mots les plus fréquents :")
+        print(self.freq.sort_values("tf", ascending=False).head(n)) #ascending false pour le trier de manière décroissant
 
 
 

@@ -178,11 +178,18 @@ print(supprimer_balises('Voir <a href="https://x.org" rel="nofollow">ce lien</a>
 #test td6 ex2.2
 print(nettoyer_texte("<p>Le climat, c'est <b>urgent</b> !</p>"))
 
-#test td6 2.3
-print(corpus.dictionary_words())
+#test td6 2.3 : vocabulaire {mot: indice}
+corpus.construire_freq()
+print("Taille du vocabulaire :", len(corpus.vocab))
+print(list(corpus.vocab.items())[:10])      # les 10 premiers mots avec leur indice
 
-#test td6 2.4
-print(corpus.dictionary_words_term_freq())
+#test td6 2.4 : occurrences (tf) de chaque mot
+print(corpus.freq[["word", "tf"]].head(10))
+print(corpus.freq.sort_values("tf", ascending=False).head(10))   # les plus fréquents
 
-#test td6 2.5
-print(corpus.dictionary_words_doc_freq())
+#test td6 2.5 : document frequency (df)
+print(corpus.freq[["word", "df"]].head(10))
+print(corpus.freq.sort_values("df", ascending=False).head(10))   # mots présents dans le plus de documents
+
+
+corpus.stats(10)
