@@ -11,6 +11,8 @@ from Corpus import Corpus
 from DocumentFactory import DocumentFactory
 from Document import DocumentType
 from nettoyage import supprimer_balises, nettoyer_texte
+from SearchEngine import SearchEngine   
+
 
 
 theme = "climate"
@@ -193,3 +195,14 @@ print(corpus.freq.sort_values("df", ascending=False).head(10))   # mots présent
 
 
 corpus.stats(10)
+
+
+#test td7
+moteur = SearchEngine(corpus)
+print("Taille du vocabulaire :", len(moteur.vocab))
+print(moteur.mat_TF.shape)
+print(moteur.vocab["climate"])
+
+requete = input("Mots-clefs : ")
+print(moteur.search(requete, 5))
+print(moteur.search(requete, 5, tfidf=False))
