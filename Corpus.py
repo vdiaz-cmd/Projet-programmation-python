@@ -65,10 +65,9 @@ class Corpus:
         corpus = Corpus(nom)
         if os.path.exists(path):
             df = pd.read_csv(path, sep="\t", keep_default_na=False)
+            champs = ["titre", "auteur", "date", "url", "texte"]
             for ligne in df.to_dict("records"):
-                ligne.pop("id")
-                ligne.pop("type")# À VOIR 
-                corpus.add(Document(**ligne))
+                corpus.add(Document(**{c: ligne[c] for c in champs}))
         return corpus
 
     def _getchaine(self):

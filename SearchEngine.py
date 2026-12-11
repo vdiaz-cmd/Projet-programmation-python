@@ -3,6 +3,7 @@ import pandas as pd
 from nettoyage import nettoyer_texte
 from scipy.sparse import csr_matrix
 from scipy.sparse.linalg import norm
+from tqdm.auto import tqdm
 
 
 class SearchEngine:
@@ -22,7 +23,7 @@ class SearchEngine:
         colonnes=[]
         valeurs=[]
 
-        for i, doc in enumerate(self.docs):
+        for i, doc in enumerate(tqdm(self.docs, desc="Construction de la matrice")):
             compteur={}
             for mot in [m for m in nettoyer_texte(doc.texte).split()]:
                 compteur[mot]= compteur.get(mot,0) +1

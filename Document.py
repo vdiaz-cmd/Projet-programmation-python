@@ -1,5 +1,6 @@
 from datetime import datetime
 from enum import Enum
+from dateutil import parser
 
 class DocumentType(Enum):
     HACKER_NEWS = "HackerNews"
@@ -10,7 +11,10 @@ class Document:
     def __init__(self,titre,auteur,date,url,texte):
         self.titre = titre
         self.auteur = auteur
-        self.date = datetime.fromisoformat(date.replace("Z", ""))
+        try:
+            self.date = datetime.fromisoformat(date.replace("Z", ""))
+        except ValueError:
+            self.date = parser.parse(date)
         self.url = url
         self.texte = texte
         self.type = DocumentType.DOCUMENT
