@@ -219,3 +219,6 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 .DS_Store
+.vscode/settings.json
+corpus_climate.csv
+corpus_climate.csv
