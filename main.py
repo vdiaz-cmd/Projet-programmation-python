@@ -206,3 +206,4 @@ print(moteur.vocab["climate"])
 requete = input("Mots-clefs : ")
 print(moteur.search(requete, 5))
 print(moteur.search(requete, 5, tfidf=False))
+
